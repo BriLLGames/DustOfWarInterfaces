@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dust of War — выбор сценария и страны</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/dow.css">
+</head>
+<body>
+  <div class="page" style="max-width:none;padding:16px 20px">
+    <div class="hub-head" style="margin-bottom:12px">
+      <div><div class="logo" style="font-size:34px">НОВАЯ ИГРА</div><div class="muted">Выберите сценарий и страну (ScenarioSelectUI · CountrySelectionUI)</div></div>
+      <div class="btn-row"><a class="btn" href="menu.html">← Назад в меню</a></div>
+    </div>
+    <div class="sel-layout">
+      <div class="win static"><div class="win-head" style="cursor:default"><div class="win-title">Сценарий</div></div><div class="win-body" id="scn"></div></div>
+      <div class="sel-map" id="selmap"></div>
+      <div class="win static"><div class="win-head" style="cursor:default"><div class="win-title">Страна</div></div><div class="win-body" id="cinfo"></div>
+        <div class="win-foot"><label class="chk small grow"><input type="checkbox" checked> Случайные события</label><label class="chk small"><input type="checkbox" checked> Ironman</label><button class="btn primary" id="start">Начать игру</button></div></div>
+    </div>
+  </div>
+
+  <!-- Экран загрузки (LoadingScreenUI) -->
+  <div class="loading hidden" id="loading">
+    <div class="logo" style="font-size:48px">DUST <span>OF</span> WAR</div>
+    <div class="muted" id="lstage">Загрузка карты…</div>
+    <div class="bar lg"><i id="lbar" style="width:0%"></i><span class="bar-txt" id="lpct">0 %</span></div>
+    <div class="tip" id="ltip"></div>
+  </div>
+
+  <div id="windows"></div>
+  <div id="toasts"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    (function () {
+      var U = DOW.ui, D = DOW.data, scn = 0, cid = 'ukr';
+      var DIFF = { ukr: 'Очень сложно', rus: 'Сложно', usa: 'Легко', chn: 'Легко', deu: 'Нормально', pol: 'Нормально', fra: 'Нормально', gbr: 'Нормально', tur: 'Нормально', blr: 'Сложно', irn: 'Сложно', egy: 'Сложно', rou: 'Нормально', ita: 'Нормально', esp: 'Легко', swe: 'Легко' };
+      function drawScn() {
+        U.$('#scn').innerHTML = D.scenarios.map(function (s, i) {
+          return '<div class="scn' + (i === scn ? ' on' : '') + '" data-i="' + i + '"><b>' + s[0] + '</b><div class="tiny muted">' + s[1] + ' · ' + s[2] + ' · ' + s[3] + '</div><div class="small" style="margin-top:4px">' + s[4] + '</div></div>';
+        }).join('') + '<h4>Рекомендуемые страны</h4>' + ['ukr', 'pol', 'deu', 'usa', 'chn', 'tur'].map(function (k) { return '<div class="country-row' + (k === cid ? ' on' : '') + '" data-c="' + k + '">' + U.flag(k) + '<span class="grow">' + D.countries[k].name + '</span><span class="tiny muted">' + DIFF[k] + '</span></div>'; }).join('');
+        U.$$('[data-i]').forEach(function (el) { el.onclick = function () { scn = +el.getAttribute('data-i'); drawScn(); if (scn) U.toast('Демо', 'Данные стран показаны для сценария 2024.'); }; });
+        U.$$('#scn [data-c]').forEach(function (el) { el.onclick = function () { pick(el.getAttribute('data-c')); }; });
+      }
+      function drawInfo() {
+        var c = D.countries[cid], g = D.govs[c.gov];
+        U.$('#cinfo').innerHTML = '<div class="flex">' + U.flag(cid, 'lg') + '<div><h2 style="margin:0">' + c.name + '</h2><div class="small muted">' + g[0] + '</div></div></div>' +
+          '<div class="flex top" style="margin:12px 0">' + U.portrait(c.ruler) + '<div class="grow">' + U.kv('Правитель', c.ruler) + U.kv('Идеология', D.ideos[c.ideo].n) + U.kv('Культура', c.culture) + U.kv('Религия', c.religion) + U.kv('Эпоха', 'Tier ' + c.tier) + '</div></div>' +
+          '<div class="grid3">' + U.stat('Население', U.fmt(c.pop, 1) + ' млн') + U.stat('ВВП', U.fmt(c.gdp) + ' млрд') + U.stat('Армия', U.fmt(c.army) + ' тыс.') + '</div>' +
+          '<h4>Режим правления</h4>' + U.kv('Армия (стоимость)', '×' + U.fmt(g[2], 2)) + U.kv('Рост экономики', '×' + U.fmt(g[3], 2)) + U.kv('Стабильность (база)', g[5]) + U.kv('Коррупция (база)', g[6]) +
+          '<h4>Особенности старта</h4><div class="small">' + (c.war ? '<span class="badge crit">В состоянии войны</span> ' : '') + (cid === 'ukr' ? '<span class="badge crit">Война в обороне</span> <span class="badge warn">Дефицит топлива</span> <span class="badge info">Поддержка союзников</span>' : '<span class="badge info">Стабильный старт</span>') + '</div>' +
+          '<div class="kv" style="margin-top:8px"><span>Сложность</span><b class="' + (/Сложно/.test(DIFF[cid]) ? 'neg' : 'pos') + '">' + DIFF[cid] + '</b></div>';
+      }
+      function pick(k) { cid = k; drawInfo(); drawScn(); drawMap(); }
+      function drawMap() {
+        var box = U.$('#selmap'), s = Math.max(box.clientHeight / 1280 * 2.0, box.clientWidth / 2304 * 1.6);
+        var ox = box.clientWidth / 2 - 1240 * s, oy = box.clientHeight / 2 - 470 * s;
+        var h = '<img src="world.png" style="width:' + 2304 * s + 'px;left:' + ox + 'px;top:' + oy + 'px">';
+        D.cities.filter(function (c) { return c[6]; }).forEach(function (c) {
+          var on = c[2] === cid;
+          h += '<div class="city capital' + (on ? ' sel' : '') + '" data-c="' + c[2] + '" style="left:' + (ox + c[3] * s) + 'px;top:' + (oy + c[4] * s) + 'px"><div class="dot"></div><div class="name">' + D.countries[c[2]].name + '</div></div>';
+        });
+        box.innerHTML = h + '<div class="legend" style="position:absolute">Клик по столице — выбор страны</div>';
+        U.$$('#selmap [data-c]').forEach(function (el) { el.onclick = function () { pick(el.getAttribute('data-c')); }; });
+      }
+      var TIPS = ['Законы тратят те же дипломатические очки, что и внешняя политика: выбирайте между реформами и дипломатией.', 'Стабильность ниже 40 вызывает беспорядки, ниже 25 — риск восстания.', 'Дешёвые дроны разоряют ПВО противника, но сами редко доходят до цели.', 'Ожидания населения растут вместе с уровнем жизни — вечных 100 % счастья не бывает.', 'Постройка работает только при HP выше 60 %. Не забывайте про ремонт.'];
+      U.$('#start').onclick = function () {
+        var L = U.$('#loading'), p = 0, stages = ['Загрузка карты…', 'Генерация правителей…', 'Расчёт городов (11 000)…', 'Логистические кластеры…', 'ИИ стран…', 'Готово'];
+        L.classList.remove('hidden'); U.$('#ltip').textContent = 'Совет: ' + TIPS[Math.floor(Math.random() * TIPS.length)];
+        var t = setInterval(function () {
+          p = Math.min(100, p + 4 + Math.random() * 8);
+          U.$('#lbar').style.width = p + '%'; U.$('#lpct').textContent = Math.round(p) + ' %'; U.$('#lstage').textContent = stages[Math.min(5, Math.floor(p / 20))];
+          if (p >= 100) { clearInterval(t); setTimeout(function () { location.href = 'game.html'; }, 400); }
+        }, 160);
+      };
+      drawScn(); drawInfo(); drawMap();
+      window.addEventListener('resize', drawMap);
+      if (location.hash === '#loading') U.$('#start').click();
+    })();
+  </script>
+</body>
+</html>

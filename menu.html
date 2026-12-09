@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dust of War — главное меню</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/dow.css">
+</head>
+<body>
+  <!-- Фон: медленно прокручиваемая карта мира (MenuMapScroller) -->
+  <div class="menu-bg"><div class="scroll"><img src="world.png" alt=""><img src="world.png" alt=""></div></div>
+
+  <div class="profile-card" id="profile" style="cursor:pointer">
+    <div class="portrait sm"><span>BG</span></div>
+    <div><b>Commander_BriLL</b><div class="tiny muted">Ранг: Маршал · 1 240 ч</div><div class="tiny pos">● в сети · 3 друга онлайн</div></div>
+  </div>
+
+  <div class="menu-wrap">
+    <div class="logo">DUST <span>OF</span> WAR</div>
+    <div class="logo-sub">военно-политическая стратегия</div>
+    <div class="menu-btns">
+      <button class="btn primary" onclick="location.href='game.html'">Продолжить</button>
+      <button class="btn" onclick="location.href='scenario.html'">Новая игра</button>
+      <button class="btn" data-open="saves:load">Загрузить</button>
+      <button class="btn" id="mp">Мультиплеер</button>
+      <button class="btn" id="mods">Моды и сценарии</button>
+      <button class="btn" data-open="settings">Настройки</button>
+      <button class="btn" onclick="location.href='index.html'">Каталог интерфейсов</button>
+      <button class="btn" id="quit">Выход</button>
+    </div>
+  </div>
+  <div class="menu-foot"><span>Версия 0.9 (C++ / Vulkan) · демо интерфейсов</span><span>© BriLL Games</span></div>
+
+  <div id="windows"></div>
+  <div id="toasts"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/panels-misc.js"></script>
+  <script>
+    (function () {
+      var U = DOW.ui;
+      // Профиль, друзья, чат (онлайн-часть: ProfilePanelController, ChatWindowController)
+      document.getElementById('profile').onclick = function () {
+        U.modal({ title: 'Профиль', width: 640, render: function (b) {
+          var friends = [['Marshal_Kurt', 'в игре: Германия 1936', 1], ['Sasha_Volk', 'в меню', 1], ['Ottoman_Pasha', 'в игре: Турция 2024', 1], ['NavalKing', 'не в сети 2 ч', 0]];
+          b.innerHTML = '<div class="flex top"><div class="portrait"><span>BG</span></div><div class="grow"><h3 style="color:var(--text)">Commander_BriLL</h3>' +
+            U.kv('Ранг', 'Маршал') + U.kv('Сыграно', '1 240 ч · 86 кампаний') + U.kv('Любимая страна', 'Украина') + U.kv('Достижения', '41 / 120') + '</div></div>' +
+            '<div class="grid2" style="margin-top:12px"><div><h4>Друзья</h4>' + friends.map(function (f) { return '<div class="country-row"><span style="color:' + (f[2] ? 'var(--green)' : 'var(--dim)') + '">●</span><span class="grow"><b>' + f[0] + '</b><br><span class="tiny muted">' + f[1] + '</span></span><button class="btn sm">Чат</button></div>'; }).join('') +
+            '<div class="flex" style="margin-top:6px"><input type="text" class="grow" placeholder="Ник друга"><button class="btn sm">Добавить</button></div></div>' +
+            '<div><h4>Чат</h4><div class="box" style="height:170px;overflow:auto;font-size:12px"><div><b class="gold">Marshal_Kurt:</b> Сыграем 1936 вечером?</div><div><b>Вы:</b> Давай, беру Францию.</div><div><b class="gold">Sasha_Volk:</b> Я за СССР.</div></div><div class="flex" style="margin-top:6px"><input type="text" class="grow" placeholder="Сообщение"><button class="btn sm primary">→</button></div></div></div>';
+        } });
+      };
+      document.getElementById('mp').onclick = function () {
+        U.modal({ title: 'Мультиплеер', width: 560, render: function (b) {
+          b.innerHTML = '<table class="tbl"><thead><tr><th>Сессия</th><th>Сценарий</th><th class="num">Игроки</th><th></th></tr></thead><tbody>' +
+            [['Вечерняя кампания', '1936', '5 / 8'], ['Холодная война RP', '2024', '7 / 12'], ['Средневековье', '800', '2 / 6']].map(function (s) { return '<tr><td><b>' + s[0] + '</b></td><td>' + s[1] + '</td><td class="num">' + s[2] + '</td><td><button class="btn sm primary">Войти</button></td></tr>'; }).join('') +
+            '</tbody></table><button class="btn" style="margin-top:10px">Создать сессию</button>';
+        } });
+      };
+      document.getElementById('mods').onclick = function () {
+        U.modal({ title: 'Моды и сценарии', width: 600, render: function (b) {
+          b.innerHTML = [['Расширенные события 1936', 'События, цепочки и новые решения', 1], ['Исторические флаги', 'Варианты флагов по типу правительства', 1], ['Сценарий: 1812', 'Наполеоновские войны, Tier IV', 0], ['Редактор модов', 'Страны, культуры, законы, технологии (json)', 0]].map(function (m) {
+            return '<div class="box flex" style="margin-bottom:6px"><label class="chk"><input type="checkbox"' + (m[2] ? ' checked' : '') + '></label><div class="grow"><b>' + m[0] + '</b><div class="small muted">' + m[1] + '</div></div><button class="btn sm">Открыть</button></div>';
+          }).join('') + '<p class="tiny muted">Data-driven: все числа баланса лежат в json и меняются без пересборки (раздел 19).</p>';
+        } });
+      };
+      document.getElementById('quit').onclick = function () { U.confirm('Выйти из игры?', 'Вы уверены?', 'Выйти', function () { U.toast('Это демо', 'В игре здесь закрывается приложение.'); }); };
+    })();
+  </script>
+</body>
+</html>

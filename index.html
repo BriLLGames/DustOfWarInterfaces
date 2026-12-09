@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dust of War — каталог интерфейсов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/dow.css">
+</head>
+<body>
+  <div class="page">
+    <div class="hub-head">
+      <div>
+        <div class="logo" style="font-size:44px">DUST <span>OF</span> WAR</div>
+        <div class="muted">Демо-макеты интерфейсов по диздоку переработки симуляционного ядра (HTML, без сборки)</div>
+      </div>
+      <div class="btn-row"><a class="btn primary" href="menu.html">Главное меню</a><a class="btn" href="game.html">Игровой экран</a></div>
+    </div>
+    <p class="small muted">Каждая карточка открывает экран сразу в нужном состоянии (через <span class="mono">#hash</span>). На игровом экране все окна доступны также из левого меню и горячими клавишами. Все числа — демо-данные из диздока.</p>
+    <div id="hub"></div>
+  </div>
+  <script>
+    (function () {
+      var S = [
+        ['Запуск', [
+          ['menu.html', 'Главное меню', 'Прокручиваемая карта, профиль, друзья и чат, мультиплеер, моды.', 'MenuMapScroller · ProfilePanelController'],
+          ['scenario.html', 'Выбор сценария и страны', '4 сценария (800 / 1648 / 1936 / 2024), выбор страны на карте, сложность.', 'ScenarioSelectUI · CountrySelectionUI'],
+          ['scenario.html#loading', 'Экран загрузки', 'Этапы загрузки и советы.', 'LoadingScreenUI'],
+          ['game.html', 'Игровой экран (HUD)', 'Карта world.png, ресурсы, дата и скорость, меню разделов, проблемы, режимы карты.', 'GameHUD · TimeManager · раздел 10']]],
+        ['Государство', [
+          ['game.html#country', 'Страна: обзор', 'Население, стабильность, легитимность, счастье, коррупция, инфляция — с разбивкой в тултипах.', 'PlayerCountryUI · разделы 2, 20'],
+          ['game.html#country:gov', 'Правительство и правитель', 'Режим правления (21 вариант), идеология, совместимость, правитель, навыки и черты.', 'разделы 1.3, 2.2–2.4'],
+          ['game.html#country:factions', 'Фракции', '6 групп интересов: влияние, одобрение, последствия недовольства.', 'раздел 16'],
+          ['game.html#country:pop', 'Население', 'Страты и потребности, этносы, религии, миграция.', 'разделы 0.4, 2.1, 5, 11'],
+          ['game.html#country:status', 'Дипломатический статус', 'Союзы, пакты, войны, соседи.', 'PlayerCountryUI'],
+          ['game.html#problems', 'Проблемы страны', 'Критично / предупреждение / информация с переходом к причине.', 'раздел 10']]],
+        ['Экономика', [
+          ['game.html#economy', 'Бюджет и налоги', 'Доходы и расходы, ставка налога с расчётом эффекта.', 'EconomyPanelUI · раздел 15.1, 2.4'],
+          ['game.html#economy:science', 'Финансирование науки', 'Слайдер 0–150 %, RP и стоимость.', 'раздел 8.3'],
+          ['game.html#economy:debt', 'Долг, инфляция, курс', 'Облигации, ставка, дефолт, интервенции, fx.', 'раздел 15'],
+          ['game.html#economy:prio', 'Приоритеты снабжения', 'Порядок распределения при дефиците.', 'раздел 7.3'],
+          ['game.html#resources', 'Склад ресурсов', '32 ресурса: запас, производство, потребление, цены.', 'раздел 7.1а'],
+          ['game.html#resources:trade', 'Торговля', 'Контракты, торговый баланс, новый контракт.', 'раздел 7.5']]],
+        ['Политика и наука', [
+          ['game.html#laws', 'Законы и декреты', '16 категорий, очередь законопроектов, реакция фракций, ДО.', 'раздел 6'],
+          ['game.html#laws:state', 'Конституционная реформа', 'Смена типа правительства — замена страны.', 'раздел 6.6.12, 22.11'],
+          ['game.html#tech', 'Технологии', '4 ветки × 9 эпох, слоты исследований, ключевые технологии.', 'раздел 8']]],
+        ['Город', [
+          ['game.html#city:kharkiv', 'Город', 'Показатели, слоты и постройки (HP, уровни), занятость, дороги, оборона.', 'CityInfoUI · разделы 1–4'],
+          ['game.html#build:kharkiv', 'Строительство', 'Каталог построек по категориям, требования ресурса.', 'CityBuildUI · раздел 1.3а'],
+          ['game.html#roads:kharkiv', 'Дороги и ЖД', 'Тип, длина, цена, пропускная способность.', 'раздел 1.5']]],
+        ['Армия', [
+          ['game.html#mobilization', 'Мобилизация и усталость', '4 уровня мобилизации, военная усталость, живая сила, снабжение.', 'раздел 9'],
+          ['game.html#army', 'Вооружённые силы', 'Дивизии, генералы, очередь найма, справочник юнитов.', 'раздел 27'],
+          ['game.html#division:d1', 'Дивизия', 'Генерал, статы, полки, погрузка, приказы.', 'ArmyDivisionUI'],
+          ['game.html#recruit:kharkiv', 'Найм войск', 'Юниты по зданиям найма, цены, снаряжение.', 'CityRecruitUI'],
+          ['game.html#generals', 'Найм генералов', 'Кандидаты, бонусы, назначение.', 'GeneralHireUI'],
+          ['game.html#strike', 'Планирование удара', 'Оружие, пусковые точки, цель, маршрут, расчёт прохода ПВО.', 'раздел 25.4–25.5'],
+          ['game.html#nuclear', 'Ядерная программа', 'Объекты, боеголовки, условия применения.', 'раздел 25.9 / 25.9а']]],
+        ['Дипломатия', [
+          ['game.html#diplomacy:pol', 'Дипломатия', 'Список стран, отношения с разбивкой, 20 действий, договоры.', 'DiplomacyUI · раздел 14'],
+          ['game.html#requests', 'Входящие запросы', 'Принять / отклонить.', 'DiplomacyRequestListUI · NotificationBellUI'],
+          ['game.html#peace:rus', 'Мирные переговоры', 'Счёт войны и тип мира.', 'DiplomacyManager (Peace)'],
+          ['game.html#chat:pol', 'Чат с правителем', 'Переговоры с LLM-ИИ.', 'CountryChatWindowController · 17.4']]],
+        ['События', [
+          ['game.html#event_election', 'Выборы', '4 кандидата, спонсирование, шансы.', 'раздел 23.6'],
+          ['game.html#event:strike', 'Забастовка', 'Пример события с вариантами.', 'раздел 23.7'],
+          ['game.html#event:conspiracy', 'Слухи о заговоре', 'Чистка / подкуп / игнорировать.', 'раздел 22.9'],
+          ['game.html#event:epidemic', 'Эпидемия', 'Карантин / медикаменты.', 'раздел 24'],
+          ['game.html#event:airspace', 'Инцидент в воздухе', 'Протест / компенсация / эскалация.', 'раздел 25.7'],
+          ['game.html#gameover:exile', 'Правительство в изгнании', 'Потеря столицы.', 'раздел 22.8а'],
+          ['game.html#gameover', 'Конец игры', 'Итоги и режим наблюдателя.', 'раздел 22.8а']]],
+        ['Сервисные экраны', [
+          ['game.html#news', 'Мировые новости', 'Лента с фильтрами.', 'GlobalNewsUI'],
+          ['game.html#stats', 'Статистика', 'Рейтинг стран и динамика.', 'StatisticsUI'],
+          ['game.html#pause', 'Меню паузы', 'Сохранить, загрузить, настройки, выход.', 'PauseMenu'],
+          ['game.html#saves', 'Сохранения', 'Сохранить / загрузить.', 'SaveMenuUI'],
+          ['game.html#settings', 'Настройки', 'Графика, звук, игра и ИИ, управление.', 'SettingsUI · GameSettingsUI'],
+          ['game.html#console', 'Консоль разработчика', 'help, money, dip, event, election, fps.', 'DeveloperConsole']]],
+        ['Режимы карты', [
+          ['game.html#mode:stability', 'Стабильность', 'Тепловая карта городов.', 'раздел 2'],
+          ['game.html#mode:logistics', 'Логистика', 'Дороги, ЖД, повреждённые и заблокированные участки.', 'раздел 1.4–1.5'],
+          ['game.html#mode:supply', 'Снабжение', 'Обеспеченность армий.', 'раздел 1.6'],
+          ['game.html#mode:airdef', 'ПВО', 'Зоны покрытия своего и известного вражеского ПВО.', 'раздел 25.5'],
+          ['game.html#mode:disease', 'Болезни', 'Вспышки и карантины.', 'раздел 24.7'],
+          ['game.html#mode:diplomacy', 'Дипломатия', 'Отношения стран к игроку.', 'раздел 14']]]
+      ];
+      document.getElementById('hub').innerHTML = S.map(function (sec) {
+        return '<div class="hub-sec">' + sec[0] + '</div><div class="hub-grid">' + sec[1].map(function (c) {
+          return '<a class="hub-card" href="' + c[0] + '"><b>' + c[1] + '</b><span class="small">' + c[2] + '</span><span class="src">' + c[3] + '</span></a>';
+        }).join('') + '</div>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

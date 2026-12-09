@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dust of War — игровой экран</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/dow.css">
+</head>
+<body class="game">
+  <!-- Карта мира (world.png) -->
+  <div id="map"></div>
+
+  <!-- GameHUD: верхняя панель ресурсов, даты и скорости -->
+  <header class="topbar" id="topbar"></header>
+
+  <!-- Главное меню разделов (левая колонка) -->
+  <nav class="sidenav" id="sidenav"></nav>
+
+  <!-- Панель проблем страны (раздел 10) -->
+  <aside class="problems" id="problems"></aside>
+
+  <!-- Легенда, режимы карты, зум, музыка -->
+  <div class="legend" id="legend"></div>
+  <div class="mapmodes" id="mapmodes"></div>
+  <div class="zoomctl" id="zoomctl"></div>
+  <div class="music" id="music"></div>
+
+  <!-- Окна и уведомления -->
+  <div id="windows"></div>
+  <div id="toasts"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/panels-country.js"></script>
+  <script src="assets/js/panels-economy.js"></script>
+  <script src="assets/js/panels-politics.js"></script>
+  <script src="assets/js/panels-military.js"></script>
+  <script src="assets/js/panels-diplomacy.js"></script>
+  <script src="assets/js/panels-city.js"></script>
+  <script src="assets/js/panels-misc.js"></script>
+  <script src="assets/js/game.js"></script>
+</body>
+</html>
